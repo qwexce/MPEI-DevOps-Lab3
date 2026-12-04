@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Сравнение площадок — Заполняемость квот и непроданные билеты</title>
+  <title>РЎСЂР°РІРЅРµРЅРёРµ РїР»РѕС‰Р°РґРѕРє вЂ” Р—Р°РїРѕР»РЅСЏРµРјРѕСЃС‚СЊ РєРІРѕС‚ Рё РЅРµРїСЂРѕРґР°РЅРЅС‹Рµ Р±РёР»РµС‚С‹</title>
   <style>
     :root {
       --bg: #f4f6f9; --card: #ffffff; --text: #1e293b; --muted: #64748b;
@@ -47,52 +47,52 @@
   <div class="container">
     <header>
       <div>
-        <h1>Сравнение площадок Москвы (Вариант 38)</h1>
-        <div class="sub">Заполняемость квот событий и количество непроданных билетов</div>
+        <h1>РЎСЂР°РІРЅРµРЅРёРµ РїР»РѕС‰Р°РґРѕРє РњРѕСЃРєРІС‹ (Р’Р°СЂРёР°РЅС‚ 38)</h1>
+        <div class="sub">Р—Р°РїРѕР»РЅСЏРµРјРѕСЃС‚СЊ РєРІРѕС‚ СЃРѕР±С‹С‚РёР№ Рё РєРѕР»РёС‡РµСЃС‚РІРѕ РЅРµРїСЂРѕРґР°РЅРЅС‹С… Р±РёР»РµС‚РѕРІ</div>
       </div>
       <a href="/docs" target="_blank" style="color:var(--primary); font-weight:600; text-decoration:none;">Swagger API</a>
     </header>
 
     <div class="controls">
-      <div class="field"><label>Округ</label><select id="f-dist"><option value="">Все округа</option></select></div>
-      <div class="field"><label>Жанр</label><select id="f-genre"><option value="">Все жанры</option></select></div>
-      <div class="field"><label>Статус событий</label>
+      <div class="field"><label>РћРєСЂСѓРі</label><select id="f-dist"><option value="">Р’СЃРµ РѕРєСЂСѓРіР°</option></select></div>
+      <div class="field"><label>Р–Р°РЅСЂ</label><select id="f-genre"><option value="">Р’СЃРµ Р¶Р°РЅСЂС‹</option></select></div>
+      <div class="field"><label>РЎС‚Р°С‚СѓСЃ СЃРѕР±С‹С‚РёР№</label>
         <select id="f-status">
-          <option value="">Все статусы</option>
-          <option value="published" selected>Опубликованные</option>
-          <option value="draft">Черновики</option>
-          <option value="archived">Архивные</option>
-          <option value="cancelled">Отменённые</option>
+          <option value="">Р’СЃРµ СЃС‚Р°С‚СѓСЃС‹</option>
+          <option value="published" selected>РћРїСѓР±Р»РёРєРѕРІР°РЅРЅС‹Рµ</option>
+          <option value="draft">Р§РµСЂРЅРѕРІРёРєРё</option>
+          <option value="archived">РђСЂС…РёРІРЅС‹Рµ</option>
+          <option value="cancelled">РћС‚РјРµРЅС‘РЅРЅС‹Рµ</option>
         </select>
       </div>
-      <div class="field"><label>Поиск площадки</label><input id="f-search" type="text" placeholder="Название..." /></div>
-      <button id="btn-ok">Применить</button>
-      <button id="btn-rst" class="sec">Сбросить</button>
+      <div class="field"><label>РџРѕРёСЃРє РїР»РѕС‰Р°РґРєРё</label><input id="f-search" type="text" placeholder="РќР°Р·РІР°РЅРёРµ..." /></div>
+      <button id="btn-ok">РџСЂРёРјРµРЅРёС‚СЊ</button>
+      <button id="btn-rst" class="sec">РЎР±СЂРѕСЃРёС‚СЊ</button>
     </div>
 
     <div class="kpis">
-      <div class="card"><div class="sub">Площадок в выборке</div><div class="kpi-val" id="k-cnt">—</div></div>
-      <div class="card"><div class="sub">Средняя заполняемость</div><div class="kpi-val" id="k-occ">—</div></div>
-      <div class="card"><div class="sub">Непроданных билетов</div><div class="kpi-val" id="k-unsold">—</div><div class="sub" id="k-quota"></div></div>
-      <div class="card"><div class="sub">Максимум непроданных</div><div class="kpi-val" id="k-top" style="font-size:16px;">—</div><div class="sub" id="k-top-sub"></div></div>
+      <div class="card"><div class="sub">РџР»РѕС‰Р°РґРѕРє РІ РІС‹Р±РѕСЂРєРµ</div><div class="kpi-val" id="k-cnt">вЂ”</div></div>
+      <div class="card"><div class="sub">РЎСЂРµРґРЅСЏСЏ Р·Р°РїРѕР»РЅСЏРµРјРѕСЃС‚СЊ</div><div class="kpi-val" id="k-occ">вЂ”</div></div>
+      <div class="card"><div class="sub">РќРµРїСЂРѕРґР°РЅРЅС‹С… Р±РёР»РµС‚РѕРІ</div><div class="kpi-val" id="k-unsold">вЂ”</div><div class="sub" id="k-quota"></div></div>
+      <div class="card"><div class="sub">РњР°РєСЃРёРјСѓРј РЅРµРїСЂРѕРґР°РЅРЅС‹С…</div><div class="kpi-val" id="k-top" style="font-size:16px;">вЂ”</div><div class="sub" id="k-top-sub"></div></div>
     </div>
 
     <div class="grid2">
-      <div class="card"><h3 style="margin-bottom:12px; font-size:15px;">Топ по заполняемости квот (%)</h3><div id="c-occ"></div></div>
-      <div class="card"><h3 style="margin-bottom:12px; font-size:15px;">Топ по непроданным билетам (шт.)</h3><div id="c-unsold"></div></div>
+      <div class="card"><h3 style="margin-bottom:12px; font-size:15px;">РўРѕРї РїРѕ Р·Р°РїРѕР»РЅСЏРµРјРѕСЃС‚Рё РєРІРѕС‚ (%)</h3><div id="c-occ"></div></div>
+      <div class="card"><h3 style="margin-bottom:12px; font-size:15px;">РўРѕРї РїРѕ РЅРµРїСЂРѕРґР°РЅРЅС‹Рј Р±РёР»РµС‚Р°Рј (С€С‚.)</h3><div id="c-unsold"></div></div>
     </div>
 
     <div class="card" style="overflow-x:auto;">
       <table id="tbl">
         <thead>
           <tr>
-            <th data-k="name">Площадка</th>
-            <th data-k="district">Округ</th>
-            <th data-k="events" class="num">Событий</th>
-            <th data-k="quota" class="num">Квота</th>
-            <th data-k="sold" class="num">Продано</th>
-            <th data-k="unsold" class="num">Непродано</th>
-            <th data-k="occ" class="num">Заполняемость</th>
+            <th data-k="name">РџР»РѕС‰Р°РґРєР°</th>
+            <th data-k="district">РћРєСЂСѓРі</th>
+            <th data-k="events" class="num">РЎРѕР±С‹С‚РёР№</th>
+            <th data-k="quota" class="num">РљРІРѕС‚Р°</th>
+            <th data-k="sold" class="num">РџСЂРѕРґР°РЅРѕ</th>
+            <th data-k="unsold" class="num">РќРµРїСЂРѕРґР°РЅРѕ</th>
+            <th data-k="occ" class="num">Р—Р°РїРѕР»РЅСЏРµРјРѕСЃС‚СЊ</th>
           </tr>
         </thead>
         <tbody id="tbody"></tbody>
@@ -104,10 +104,10 @@
     <div class="modal">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
         <div><h3 id="m-title"></h3><div class="sub" id="m-sub"></div></div>
-        <button class="sec" id="m-close">Закрыть</button>
+        <button class="sec" id="m-close">Р—Р°РєСЂС‹С‚СЊ</button>
       </div>
       <table>
-        <thead><tr><th>Событие</th><th class="num">Квота</th><th class="num">Продано</th><th class="num">Непродано</th><th class="num">%</th></tr></thead>
+        <thead><tr><th>РЎРѕР±С‹С‚РёРµ</th><th class="num">РљРІРѕС‚Р°</th><th class="num">РџСЂРѕРґР°РЅРѕ</th><th class="num">РќРµРїСЂРѕРґР°РЅРѕ</th><th class="num">%</th></tr></thead>
         <tbody id="m-body"></tbody>
       </table>
     </div>
@@ -132,7 +132,7 @@
 
     async function init() {
       const [dRes, gRes] = await Promise.all([getJson("/api/v1/meta/districts"), getJson("/api/v1/meta/genres"), loadAllVenues()]);
-      (dRes.data || []).forEach(d => document.getElementById("f-dist").add(new Option(d.code + " — " + d.name, d.code)));
+      (dRes.data || []).forEach(d => document.getElementById("f-dist").add(new Option(d.code + " вЂ” " + d.name, d.code)));
       (gRes.data || []).forEach(g => document.getElementById("f-genre").add(new Option(g.name, g.code)));
       await refresh();
     }
@@ -151,8 +151,8 @@
         const v = venuesMap[x.group_key] || {};
         const quota = Number(x.ticket_quota || 0), sold = Number(x.sold_tickets || 0);
         return {
-          id: x.group_key, name: x.group_label || v.name || "Площадка",
-          district: v.district_code || "—", address: v.formatted_address || "",
+          id: x.group_key, name: x.group_label || v.name || "РџР»РѕС‰Р°РґРєР°",
+          district: v.district_code || "вЂ”", address: v.formatted_address || "",
           events: Number(x.event_count || 0), quota, sold, unsold: Math.max(0, quota - sold),
           occ: Number(x.occupancy_percent ?? (quota > 0 ? (sold / quota) * 100 : 0))
         };
@@ -188,15 +188,15 @@
       document.getElementById("k-cnt").textContent = list.length;
       document.getElementById("k-occ").textContent = (tQ > 0 ? (tS / tQ) * 100 : 0).toFixed(1) + "%";
       document.getElementById("k-unsold").textContent = tU.toLocaleString("ru-RU");
-      document.getElementById("k-quota").textContent = "из " + tQ.toLocaleString("ru-RU") + " общей квоты";
+      document.getElementById("k-quota").textContent = "РёР· " + tQ.toLocaleString("ru-RU") + " РѕР±С‰РµР№ РєРІРѕС‚С‹";
 
       const topU = [...list].sort((a, b) => b.unsold - a.unsold);
       const leader = topU.at(0);
-      document.getElementById("k-top").textContent = leader ? leader.name : "—";
-      document.getElementById("k-top-sub").textContent = leader ? leader.unsold.toLocaleString("ru-RU") + " непроданных" : "";
+      document.getElementById("k-top").textContent = leader ? leader.name : "вЂ”";
+      document.getElementById("k-top-sub").textContent = leader ? leader.unsold.toLocaleString("ru-RU") + " РЅРµРїСЂРѕРґР°РЅРЅС‹С…" : "";
 
       drawBars("c-occ", [...list].sort((a, b) => b.occ - a.occ).slice(0, 5), r => r.occ, r => r.occ.toFixed(1) + "%", 100, "var(--green)");
-      drawBars("c-unsold", topU.slice(0, 5), r => r.unsold, r => r.unsold.toLocaleString("ru-RU") + " шт.", leader ? leader.unsold : 1, "var(--amber)");
+      drawBars("c-unsold", topU.slice(0, 5), r => r.unsold, r => r.unsold.toLocaleString("ru-RU") + " С€С‚.", leader ? leader.unsold : 1, "var(--amber)");
 
       const tbody = document.getElementById("tbody");
       tbody.replaceChildren();

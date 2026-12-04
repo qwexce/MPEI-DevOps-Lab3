@@ -31,12 +31,6 @@ services:
         condition: service_healthy
     networks:
       - app-network
-    healthcheck:
-      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0', timeout=3).close()"]
-      interval: 10s
-      timeout: 5s
-      retries: 10
-      start_period: 15s
 
   frontend:
     build:
@@ -46,8 +40,7 @@ services:
     ports:
       - "8080:80"
     depends_on:
-      backend:
-        condition: service_healthy
+      - backend
     networks:
       - app-network
 
