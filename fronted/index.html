@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Сравнение площадок — Заполняемость квот и непроданные билеты</title>
+  <style>
+    :root {
+      --bg: #f4f6f9; --card: #ffffff; --text: #1e293b; --muted: #64748b;
+      --primary: #2563eb; --border: #e2e8f0; --green: #16a34a; --amber: #d97706; --red: #dc2626;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); padding: 24px; }
+    .container { max-width: 1200px; margin: 0 auto; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px; }
+    h1 { font-size: 22px; }
+    .sub { color: var(--muted); font-size: 13px; }
+    .controls { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 20px; display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
+    .field { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 150px; }
+    .field label { font-size: 12px; font-weight: 600; color: var(--muted); }
+    select, input, button { height: 36px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--border); font-size: 14px; }
+    button { background: var(--primary); color: #fff; border: none; font-weight: 600; cursor: pointer; }
+    button.sec { background: #e2e8f0; color: var(--text); }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+    .kpi-val { font-size: 24px; font-weight: 700; margin: 4px 0; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+    @media (max-width: 850px) { .grid2 { grid-template-columns: 1fr; } }
+    .bar-row { margin-bottom: 10px; }
+    .bar-top { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 3px; }
+    .track { width: 100%; height: 9px; background: #e2e8f0; border-radius: 99px; overflow: hidden; }
+    .fill { height: 100%; border-radius: 99px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+    th { background: #f8fafc; font-size: 12px; color: var(--muted); cursor: pointer; }
+    tr.row:hover { background: #f8fafc; cursor: pointer; }
+    .num { text-align: right; }
+    .badge { padding: 2px 8px; border-radius: 99px; font-size: 12px; font-weight: 600; }
+    .hi { background: #dcfce7; color: var(--green); }
+    .mid { background: #fef3c7; color: var(--amber); }
+    .lo { background: #fee2e2; color: var(--red); }
+    .backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; padding: 16px; }
+    .modal { background: #fff; border-radius: 10px; max-width: 720px; width: 100%; max-height: 80vh; overflow-y: auto; padding: 20px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Сравнение площадок Москвы (Вариант 38)</h1>
+        <div class="sub">Заполняемость квот событий и количество непроданных билетов</div>
+      </div>
+      <a href="/docs" target="_blank" style="color:var(--primary); font-weight:600; text-decoration:none;">Swagger API</a>
+    </header>
+
+    <div class="controls">
+      <div class="field"><label>Округ</label><select id="f-dist"><option value="">Все округа</option></select></div>
+      <div class="field"><label>Жанр</label><select id="f-genre"><option value="">Все жанры</option></select></div>
+      <div class="field"><label>Статус событий</label>
+        <select id="f-status">
+          <option value="">Все статусы</option>
+          <option value="published" selected>Опубликованные</option>
+          <option value="draft">Черновики</option>
+          <option value="archived">Архивные</option>
+          <option value="cancelled">Отменённые</option>
+        </select>
+      </div>
+      <div class="field"><label>Поиск площадки</label><input id="f-search" type="text" placeholder="Название..." /></div>
+      <button id="btn-ok">Применить</button>
+      <button id="btn-rst" class="sec">Сбросить</button>
+    </div>
+
+    <div class="kpis">
+      <div class="card"><div class="sub">Площадок в выборке</div><div class="kpi-val" id="k-cnt">—</div></div>
+      <div class="card"><div class="sub">Средняя заполняемость</div><div class="kpi-val" id="k-occ">—</div></div>
+      <div class="card"><div class="sub">Непроданных билетов</div><div class="kpi-val" id="k-unsold">—</div><div class="sub" id="k-quota"></div></div>
+      <div class="card"><div class="sub">Максимум непроданных</div><div class="kpi-val" id="k-top" style="font-size:16px;">—</div><div class="sub" id="k-top-sub"></div></div>
+    </div>
+
+    <div class="grid2">
+      <div class="card"><h3 style="margin-bottom:12px; font-size:15px;">Топ по заполняемости квот (%)</h3><div id="c-occ"></div></div>
+      <div class="card"><h3 style="margin-bottom:12px; font-size:15px;">Топ по непроданным билетам (шт.)</h3><div id="c-unsold"></div></div>
+    </div>
+
+    <div class="card" style="overflow-x:auto;">
+      <table id="tbl">
+        <thead>
+          <tr>
+            <th data-k="name">Площадка</th>
+            <th data-k="district">Округ</th>
+            <th data-k="events" class="num">Событий</th>
+            <th data-k="quota" class="num">Квота</th>
+            <th data-k="sold" class="num">Продано</th>
+            <th data-k="unsold" class="num">Непродано</th>
+            <th data-k="occ" class="num">Заполняемость</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="backdrop" id="modal-bg">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <div><h3 id="m-title"></h3><div class="sub" id="m-sub"></div></div>
+        <button class="sec" id="m-close">Закрыть</button>
+      </div>
+      <table>
+        <thead><tr><th>Событие</th><th class="num">Квота</th><th class="num">Продано</th><th class="num">Непродано</th><th class="num">%</th></tr></thead>
+        <tbody id="m-body"></tbody>
+      </table>
+    </div>
+  </div>
+  <script>
+    const venuesMap = {};
+    let rows = [], sortKey = "unsold", sortAsc = false;
+
+    const getJson = async (u) => { const r = await fetch(u); if (!r.ok) throw new Error(r.status); return r.json(); };
+
+    async function loadAllVenues() {
+      let page = 1, all = [];
+      while (true) {
+        const res = await getJson("/api/v1/venues?page=" + page + "&page_size=100");
+        const chunk = res.data || [];
+        all = all.concat(chunk);
+        if (!res.meta || all.length >= res.meta.total || !chunk.length) break;
+        page++;
+      }
+      all.forEach(v => venuesMap[v.id] = v);
+    }
+
+    async function init() {
+      const [dRes, gRes] = await Promise.all([getJson("/api/v1/meta/districts"), getJson("/api/v1/meta/genres"), loadAllVenues()]);
+      (dRes.data || []).forEach(d => document.getElementById("f-dist").add(new Option(d.code + " — " + d.name, d.code)));
+      (gRes.data || []).forEach(g => document.getElementById("f-genre").add(new Option(g.name, g.code)));
+      await refresh();
+    }
+
+    async function refresh() {
+      const tbody = document.getElementById("tbody");
+      tbody.replaceChildren();
+      const p = new URLSearchParams({ group_by: "venue", metrics: "event_count,ticket_quota,sold_tickets,occupancy_percent" });
+      const d = document.getElementById("f-dist").value, g = document.getElementById("f-genre").value, s = document.getElementById("f-status").value;
+      if (d) p.set("district_code", d);
+      if (g) p.set("genre_code", g);
+      if (s) p.set("status", s);
+
+      const res = await getJson("/api/v1/analytics/events?" + p.toString());
+      rows = (res.data || []).map(x => {
+        const v = venuesMap[x.group_key] || {};
+        const quota = Number(x.ticket_quota || 0), sold = Number(x.sold_tickets || 0);
+        return {
+          id: x.group_key, name: x.group_label || v.name || "Площадка",
+          district: v.district_code || "—", address: v.formatted_address || "",
+          events: Number(x.event_count || 0), quota, sold, unsold: Math.max(0, quota - sold),
+          occ: Number(x.occupancy_percent ?? (quota > 0 ? (sold / quota) * 100 : 0))
+        };
+      });
+      draw();
+    }
+
+    function drawBars(elId, items, valFn, labelFn, maxVal, color) {
+      const box = document.getElementById(elId);
+      box.replaceChildren();
+      items.forEach(r => {
+        const row = document.createElement("div"); row.className = "bar-row";
+        const top = document.createElement("div"); top.className = "bar-top";
+        const n = document.createElement("span"); n.textContent = r.name;
+        const v = document.createElement("strong"); v.textContent = labelFn(r);
+        top.append(n, v);
+        const tr = document.createElement("div"); tr.className = "track";
+        const fl = document.createElement("div"); fl.className = "fill";
+        fl.style.width = Math.min(100, (valFn(r) / (maxVal || 1)) * 100) + "%";
+        fl.style.background = color;
+        tr.append(fl); row.append(top, tr); box.append(row);
+      });
+    }
+
+    function draw() {
+      const q = document.getElementById("f-search").value.trim().toLowerCase();
+      const list = rows.filter(r => !q || r.name.toLowerCase().includes(q)).sort((a, b) => {
+        const x = a[sortKey], y = b[sortKey];
+        return typeof x === "string" ? (sortAsc ? x.localeCompare(y, "ru") : y.localeCompare(x, "ru")) : (sortAsc ? x - y : y - x);
+      });
+
+      const tQ = list.reduce((s, r) => s + r.quota, 0), tS = list.reduce((s, r) => s + r.sold, 0), tU = list.reduce((s, r) => s + r.unsold, 0);
+      document.getElementById("k-cnt").textContent = list.length;
+      document.getElementById("k-occ").textContent = (tQ > 0 ? (tS / tQ) * 100 : 0).toFixed(1) + "%";
+      document.getElementById("k-unsold").textContent = tU.toLocaleString("ru-RU");
+      document.getElementById("k-quota").textContent = "из " + tQ.toLocaleString("ru-RU") + " общей квоты";
+
+      const topU = [...list].sort((a, b) => b.unsold - a.unsold);
+      const leader = topU.at(0);
+      document.getElementById("k-top").textContent = leader ? leader.name : "—";
+      document.getElementById("k-top-sub").textContent = leader ? leader.unsold.toLocaleString("ru-RU") + " непроданных" : "";
+
+      drawBars("c-occ", [...list].sort((a, b) => b.occ - a.occ).slice(0, 5), r => r.occ, r => r.occ.toFixed(1) + "%", 100, "var(--green)");
+      drawBars("c-unsold", topU.slice(0, 5), r => r.unsold, r => r.unsold.toLocaleString("ru-RU") + " шт.", leader ? leader.unsold : 1, "var(--amber)");
+
+      const tbody = document.getElementById("tbody");
+      tbody.replaceChildren();
+      list.forEach(r => {
+        const tr = document.createElement("tr"); tr.className = "row";
+        tr.onclick = () => openModal(r);
+        const cells = [r.name, r.district, r.events, r.quota.toLocaleString("ru-RU"), r.sold.toLocaleString("ru-RU"), r.unsold.toLocaleString("ru-RU")];
+        cells.forEach((val, idx) => {
+          const td = document.createElement("td");
+          if (idx >= 2) td.className = "num";
+          td.textContent = val;
+          tr.append(td);
+        });
+        const tdOcc = document.createElement("td"); tdOcc.className = "num";
+        const sp = document.createElement("span");
+        sp.className = "badge " + (r.occ >= 75 ? "hi" : r.occ >= 40 ? "mid" : "lo");
+        sp.textContent = r.occ.toFixed(1) + "%";
+        tdOcc.append(sp); tr.append(tdOcc);
+        tbody.append(tr);
+      });
+    }
+
+    async function openModal(v) {
+      document.getElementById("m-title").textContent = v.name;
+      document.getElementById("m-sub").textContent = v.address;
+      const mb = document.getElementById("m-body");
+      mb.replaceChildren();
+      document.getElementById("modal-bg").style.display = "flex";
+      const p = new URLSearchParams({ venue_id: v.id, page_size: "100" });
+      const g = document.getElementById("f-genre").value, s = document.getElementById("f-status").value;
+      if (g) p.set("genre_code", g);
+      if (s) p.set("status", s);
+      const res = await getJson("/api/v1/events?" + p.toString());
+      (res.data || []).forEach(ev => {
+        const tr = document.createElement("tr");
+        [ev.title, ev.ticket_quota, ev.sold_tickets, ev.available_tickets, ev.occupancy_percent.toFixed(1) + "%"].forEach((val, i) => {
+          const td = document.createElement("td"); if (i > 0) td.className = "num"; td.textContent = val; tr.append(td);
+        });
+        mb.append(tr);
+      });
+    }
+
+    document.querySelectorAll("th[data-k]").forEach(th => th.onclick = () => {
+      sortKey === th.dataset.k ? sortAsc = !sortAsc : (sortKey = th.dataset.k, sortAsc = false); draw();
+    });
+    document.getElementById("btn-ok").onclick = refresh;
+    document.getElementById("btn-rst").onclick = () => {
+      document.getElementById("f-dist").value = ""; document.getElementById("f-genre").value = "";
+      document.getElementById("f-status").value = "published"; document.getElementById("f-search").value = ""; refresh();
+    };
+    document.getElementById("f-search").oninput = draw;
+    document.getElementById("m-close").onclick = () => document.getElementById("modal-bg").style.display = "none";
+    init();
+  </script>
+</body>
+</html>
