@@ -22,7 +22,7 @@
 
 1. Клонируйте репозиторий и перейдите в его директорию:
    ```bash
-   git clone <https://github.com/qwexce/MPEI-DevOps-Lab3>
+   git clone https://github.com/qwexce/MPEI-DevOps-Lab3
    cd MPEI-DevOps-Lab3
    ```
 
